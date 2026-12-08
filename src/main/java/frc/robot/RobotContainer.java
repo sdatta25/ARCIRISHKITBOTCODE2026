@@ -7,8 +7,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Outtake;
 
 public class RobotContainer {
 
@@ -16,10 +18,25 @@ public class RobotContainer {
     private static final double DEADBAND = 0.08;
 
     private final Drivetrain drivetrain = new Drivetrain();
+    private final Outtake outtake = new Outtake();
     private final XboxController controller = new XboxController(0);
 
     public RobotContainer() {
         configureDefaultCommands();
+        configureButtonBindings();
+    }
+
+    /**
+     * Outtake controls (driver controller):
+     * - Right trigger (hold): run outtake (bottom clockwise, top counter-clockwise)
+     * - Left trigger (hold):  reverse outtake to clear a stuck game piece
+     */
+    private void configureButtonBindings() {
+        new Trigger(() -> controller.getRightTriggerAxis() > 0.5)
+            .whileTrue(Commands.startEnd(outtake::runOuttake, outtake::stop, outtake));
+
+        new Trigger(() -> controller.getLeftTriggerAxis() > 0.5)
+            .whileTrue(Commands.startEnd(outtake::reverseOuttake, outtake::stop, outtake));
     }
 
     private void configureDefaultCommands() {

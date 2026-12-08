@@ -7,9 +7,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Outtake;
 
 public class RobotContainer {
@@ -19,6 +21,7 @@ public class RobotContainer {
 
     private final Drivetrain drivetrain = new Drivetrain();
     private final Outtake outtake = new Outtake();
+    private final Intake intake = new Intake();
     private final XboxController controller = new XboxController(0);
 
     public RobotContainer() {
@@ -30,6 +33,15 @@ public class RobotContainer {
      * Outtake controls (driver controller):
      * - Right trigger (hold): run outtake (bottom clockwise, top counter-clockwise)
      * - Left trigger (hold):  reverse outtake to clear a stuck game piece
+     *
+     * Intake controls (driver controller):
+     * - Right bumper (hold): roller in
+     * - Left bumper (hold):  roller out
+     * - A (hold):            lifter down
+     * - Y (hold):            lifter up
+     * - X (press):           timed deploy (lowers lifter for DEPLOY_TIME_SECONDS)
+     *
+     * Intake commands do not require the subsystem, so the roller and lifter can run at the same time.
      */
     private void configureButtonBindings() {
         new Trigger(() -> controller.getRightTriggerAxis() > 0.5)
@@ -37,6 +49,21 @@ public class RobotContainer {
 
         new Trigger(() -> controller.getLeftTriggerAxis() > 0.5)
             .whileTrue(Commands.startEnd(outtake::reverseOuttake, outtake::stop, outtake));
+
+        new JoystickButton(controller, XboxController.Button.kRightBumper.value)
+            .whileTrue(Commands.startEnd(intake::runRoller, intake::stopRoller));
+
+        new JoystickButton(controller, XboxController.Button.kLeftBumper.value)
+            .whileTrue(Commands.startEnd(intake::reverseRoller, intake::stopRoller));
+
+        new JoystickButton(controller, XboxController.Button.kA.value)
+            .whileTrue(Commands.startEnd(intake::lowerLifter, intake::stopLifter));
+
+        new JoystickButton(controller, XboxController.Button.kY.value)
+            .whileTrue(Commands.startEnd(intake::raiseLifter, intake::stopLifter));
+
+        new JoystickButton(controller, XboxController.Button.kX.value)
+            .onTrue(Commands.runOnce(intake::startDeploy));
     }
 
     private void configureDefaultCommands() {

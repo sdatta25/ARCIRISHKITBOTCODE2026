@@ -42,4 +42,22 @@ public final class Constants {
         public static final double ROLLER_INTAKE_SPEED = 1.0;
         private Intake() {}
     }
+
+    public static final class Outtake {
+        /** Made-up CAN IDs (drivetrain 1-4, intake 5-6); verify against the actual robot before testing. */
+        public static final int BOTTOM_MOTOR_CAN_ID = 7;
+        public static final int TOP_MOTOR_1_CAN_ID = 8;
+        public static final int TOP_MOTOR_2_CAN_ID = 9;
+
+        /** Bottom motor spins clockwise (inverted); top motors spin counter-clockwise (not inverted). */
+        public static final boolean BOTTOM_MOTOR_INVERTED = true;
+        public static final boolean TOP_MOTORS_INVERTED = false;
+
+        public static final int CURRENT_LIMIT = 40;
+
+        /** Duty-cycle speeds (0 to 1), based on the Albany outtake. */
+        public static final double BOTTOM_MOTOR_SPEED = 0.357142857143;
+        public static final double TOP_MOTORS_SPEED = 1.0;
+        private Outtake() {}
+    }
 }

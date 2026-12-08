@@ -6,6 +6,7 @@ public final class Constants {
 
     public static final class Operator {
         public static final int DRIVER_CONTROLLER_USB_PORT = 0;
+        public static final int OPERATOR_CONTROLLER_USB_PORT = 1;
         private Operator() {}
     }
 

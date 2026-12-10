@@ -7,6 +7,10 @@ public final class Constants {
     public static final class Operator {
         public static final int DRIVER_CONTROLLER_USB_PORT = 0;
         public static final int OPERATOR_CONTROLLER_USB_PORT = 1;
+
+        /** Rumble strength (0 to 1) and length when the intake deploys or a shot starts. */
+        public static final double RUMBLE_STRENGTH = 1.0;
+        public static final double RUMBLE_SECONDS = 0.3;
         private Operator() {}
     }
 
@@ -41,6 +45,14 @@ public final class Constants {
 
         /** Roller: positive command pulls game pieces in (motor itself is inverted). */
         public static final double ROLLER_INTAKE_SPEED = 1.0;
+
+        /**
+         * Lifter soft limits, in motor rotations. The encoder is set to 0 when the robot
+         * turns on, so the intake MUST start fully raised. Made-up numbers: measure the real
+         * "fully down" position on the dashboard ("Intake/Lifter Position") and put it here.
+         */
+        public static final double LIFTER_UP_LIMIT_ROTATIONS = 0.0;
+        public static final double LIFTER_DOWN_LIMIT_ROTATIONS = 10.0;
         private Intake() {}
     }
 
@@ -59,6 +71,23 @@ public final class Constants {
         /** Duty-cycle speeds (0 to 1), based on the Albany outtake. */
         public static final double BOTTOM_MOTOR_SPEED = 0.357142857143;
         public static final double TOP_MOTORS_SPEED = 1.0;
+
+        /** How long the top motors spin up before the bottom feed motor starts. */
+        public static final double SPIN_UP_SECONDS = 0.5;
         private Outtake() {}
+    }
+
+    public static final class Auto {
+        /**
+         * Drive speed in autonomous (no MAX_OUTPUT scaling). Negative is the same direction the
+         * robot goes when the driver pushes the left stick forward. Flip the sign if it drives
+         * the wrong way.
+         */
+        public static final double DRIVE_SPEED = -0.3;
+        public static final double DRIVE_SECONDS = 2.0;
+
+        /** How long the outtake feeds after spinning up. */
+        public static final double SHOOT_SECONDS = 2.0;
+        private Auto() {}
     }
 }

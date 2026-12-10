@@ -8,6 +8,7 @@ import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
@@ -15,6 +16,10 @@ import frc.robot.Constants;
  * Intake subsystem with two NEO motors:
  * - Lifter: raises/lowers the intake (motor is NOT inverted, i.e. positive).
  * - Roller: spins to pull game pieces in (motor is INVERTED, i.e. negative).
+ *
+ * The lifter has soft limits so it cannot be driven past fully up or fully down. The
+ * lifter encoder is set to 0 at power-on, so the intake must start fully raised. If it
+ * did not, raise it by hand/with the button and press the "zero lifter" button.
  */
 public class Intake extends SubsystemBase {
 
@@ -32,6 +37,7 @@ public class Intake extends SubsystemBase {
     public Intake() {
         configureLifterMotor();
         configureRollerMotor();
+        zeroLifter();
     }
 
     private void configureLifterMotor() {
@@ -40,6 +46,13 @@ public class Intake extends SubsystemBase {
         config.idleMode(IdleMode.kBrake)
               .inverted(Constants.Intake.LIFTER_INVERTED)
               .smartCurrentLimit(Constants.Intake.LIFTER_CURRENT_LIMIT);
+
+        // Positive (down) stops at the down limit, negative (up) stops at the up limit.
+        config.softLimit
+              .forwardSoftLimit(Constants.Intake.LIFTER_DOWN_LIMIT_ROTATIONS)
+              .forwardSoftLimitEnabled(true)
+              .reverseSoftLimit(Constants.Intake.LIFTER_UP_LIMIT_ROTATIONS)
+              .reverseSoftLimitEnabled(true);
 
         lifterMotor.configure(
                 config,
@@ -107,6 +120,15 @@ public class Intake extends SubsystemBase {
         stopRoller();
     }
 
+    /** Tells the lifter it is fully raised right now (sets its encoder to the up limit). */
+    public void zeroLifter() {
+        lifterMotor.getEncoder().setPosition(Constants.Intake.LIFTER_UP_LIMIT_ROTATIONS);
+    }
+
+    public double getLifterPosition() {
+        return lifterMotor.getEncoder().getPosition();
+    }
+
     public boolean isDeployed() {
         return deployed;
     }
@@ -123,5 +145,13 @@ public class Intake extends SubsystemBase {
                 deployed = true;
             }
         }
+
+        SmartDashboard.putBoolean("Intake/Deployed", deployed);
+        SmartDashboard.putNumber("Intake/Lifter Position", getLifterPosition());
+        SmartDashboard.putNumber("Intake/Lifter Current (A)", lifterMotor.getOutputCurrent());
+        SmartDashboard.putNumber("Intake/Roller Current (A)", rollerMotor.getOutputCurrent());
+        SmartDashboard.putNumber("Intake/Lifter Temp (C)", lifterMotor.getMotorTemperature());
+        SmartDashboard.putNumber("Intake/Roller Temp (C)", rollerMotor.getMotorTemperature());
+        SmartDashboard.putNumber("Intake/Roller RPM", rollerMotor.getEncoder().getVelocity());
     }
 }
